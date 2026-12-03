@@ -1,0 +1,21 @@
+{% extends "laravel::mail.message" %}
+
+{% block content %}
+    <h1>New contact message</h1>
+
+    <p><strong>Name:</strong> {{ submission.name }}</p>
+    <p><strong>Email:</strong> {{ submission.email }}</p>
+    {% if submission.looking_for %}
+        <p><strong>Looking for:</strong> {{ submission.looking_for }}</p>
+    {% endif %}
+    {% if submission.heard_from %}
+        <p><strong>Heard from:</strong> {{ submission.heard_from }}</p>
+    {% endif %}
+
+    <p><strong>Message:</strong></p>
+    <p>{{ submission.message }}</p>
+
+    {% if submission.attachment_name %}
+        <p><strong>Attachment:</strong> {{ submission.attachment_name }}</p>
+    {% endif %}
+{% endblock %}

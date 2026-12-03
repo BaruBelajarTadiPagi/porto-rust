@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html data-local-root="../" lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a free intro call — Design by Ency (local scheduler)</title>
+<style>
+  @font-face{font-family:Aeonik;src:url('../assets/fonts/aeonik-light.woff2') format("woff2");font-weight:300;font-display:swap}
+  @font-face{font-family:Aeonik;src:url('../assets/fonts/aeonik-regular.woff2') format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:Bigger Display;src:url('../assets/fonts/bigger-display.woff2') format("woff2");font-weight:900;font-display:swap}
+  :root{
+    --blue:#0000ff;--blue-deep:#0000c4;--ink:#16105f;--body:#34376b;--muted:#565a92;
+    --paper:#f6f7ff;--mist:#e6e8fb;--line:#16105f1f;--line-strong:#16105f47;--white:#fff;
+    --sans:Aeonik,Arial,Helvetica,sans-serif;--display:"Bigger Display",Aeonik,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:var(--sans);color:var(--ink);background:var(--white);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+  button,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .cal{display:flex;flex-direction:column;height:100%;min-height:100%}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:400;letter-spacing:-.01em;font-size:15px}
+  .brand img{height:22px;width:auto;display:block}
+  .host{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+  .host .dot{width:7px;height:7px;border-radius:50%;background:#3fbf7f;box-shadow:0 0 0 3px #3fbf7f22}
+  .body{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);flex:1;min-height:0}
+  .picker{padding:20px;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow:auto}
+  .slots{padding:20px;display:flex;flex-direction:column;min-height:0;overflow:auto;background:linear-gradient(180deg,#fbfbff,#fff 40%)}
+  .month{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+  .month h1{font-size:15px;margin:0;font-weight:400;letter-spacing:.01em}
+  .nav{display:flex;gap:6px}
+  .nav button{display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--line-strong);border-radius:50%;background:#fff;transition:.15s}
+  .nav button:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+  .nav button:disabled{opacity:.3;cursor:default}
+  .nav svg{width:14px;height:14px}
+  .dow,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .dow{margin-bottom:6px;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.1em}
+  .dow span{text-align:center;padding:4px 0}
+  .day{position:relative;display:grid;place-items:center;aspect-ratio:1;border:0;border-radius:50%;background:transparent;font-size:13px;transition:.15s;min-width:34px}
+  .day:hover:not(:disabled){background:var(--mist);color:var(--blue-deep)}
+  .day:disabled{color:#b9bad8;cursor:default}
+  .day.today::after{content:"";position:absolute;bottom:5px;width:3px;height:3px;border-radius:50%;background:currentColor}
+  .day.sel{background:var(--blue);color:#fff}
+  .day.sel::after{background:#fff}
+  .tz{margin-top:auto;padding-top:16px;font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .tz svg{width:13px;height:13px;flex:none}
+  .slots h2{font-size:19px;font-weight:400;margin:0 0 2px;letter-spacing:-.02em}
+  .slots .sub{color:var(--muted);font-size:12px;margin-bottom:16px}
+  .times{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .time{border:1px solid var(--line-strong);background:#fff;border-radius:8px;padding:10px 8px;font-size:13px;text-align:center;transition:.15s}
+  .time:hover{border-color:var(--blue);color:var(--blue);background:#f4f4ff}
+  .empty{margin:auto 0;text-align:center;color:var(--muted);font-size:13px;padding:24px 8px}
+  .empty .bell{width:42px;height:42px;border-radius:50%;background:var(--mist);display:grid;place-items:center;margin:0 auto 12px}
+  .empty svg{width:20px;height:20px;color:var(--blue)}
+  form.book{margin-top:16px;border-top:1px solid var(--line);padding-top:16px;display:grid;gap:10px;animation:rise .25s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .slot-pill{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f2f2ff;border:1px solid #d9daff;color:var(--blue-deep);border-radius:8px;padding:9px 11px;font-size:13px}
+  .slot-pill button{border:0;background:none;color:var(--muted);font-size:12px;text-decoration:underline;padding:2px}
+  label.field{display:grid;gap:4px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  label.field input,label.field textarea{border:1px solid var(--line-strong);border-radius:7px;padding:9px 10px;font-size:13px;letter-spacing:0;text-transform:none;background:#fff}
+  label.field input:focus,label.field textarea:focus{outline:2px solid #0000ff33;border-color:var(--blue)}
+  label.field textarea{resize:vertical;min-height:54px}
+  .confirm{border:0;border-radius:8px;background:var(--blue);color:#fff;padding:11px;font-size:13px;transition:.15s;margin-top:2px}
+  .confirm:hover{background:var(--blue-deep)}
+  .confirm:disabled{opacity:.6;cursor:progress}
+  .note{font-size:10.5px;color:#8a8dae;line-height:1.35}
+  .back{border:0;background:none;padding:0;font-size:12px;color:var(--muted);text-decoration:underline;justify-self:start}
+  .done{margin:auto 0;text-align:center;padding:20px 6px;animation:rise .3s ease}
+  .done .tick{width:52px;height:52px;border-radius:50%;background:#e7f8ef;color:#199a5d;display:grid;place-items:center;margin:0 auto 14px}
+  .done .tick svg{width:26px;height:26px}
+  .done h2{font-size:21px;font-weight:400;margin:0 0 6px;letter-spacing:-.02em}
+  .done p{margin:0;color:var(--body);font-size:13px}
+  .done .summary{margin:18px auto 0;border:1px solid var(--line);border-radius:10px;padding:12px 14px;max-width:320px;text-align:left;font-size:12.5px;background:var(--paper)}
+  .done .summary div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+  .done .summary span:first-child{color:var(--muted)}
+  .done .again{margin-top:16px;border:1px solid var(--line-strong);background:#fff;border-radius:7px;padding:8px 14px;font-size:12px}
+  .error{color:#b42318;font-size:12px;margin:0}
+  @media (max-width:680px){
+    .body{grid-template-columns:1fr;display:block;overflow:auto}
+    .picker{border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+    .slots{overflow:visible}
+    .top{padding:12px 14px}
+  }
+</style>
+</head>
+<body>
+<div class="cal">
+  <header class="top">
+    <div class="brand"><img src="../assets/images/logo-design-by-ency.png" alt="Design by Ency"><span>Free intro call</span></div>
+    <div class="host"><span class="dot"></span>Local scheduler</div>
+  </header>
+  <main class="body">
+    <section class="picker" aria-label="Choose a date">
+      <div class="month">
+        <h1 id="monthLabel">Month</h1>
+        <div class="nav">
+          <button id="prev" type="button" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <button id="next" type="button" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <div class="dow" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+      <div class="days" id="days" role="grid"></div>
+      <p class="tz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>All times in Europe/London (GMT)</p>
+    </section>
+    <section class="slots" aria-live="polite">
+      <div id="panel">
+        <h2>Select a time</h2>
+        <p class="sub" id="dateSub">Pick a date to see available times.</p>
+        <div class="times" id="times"></div>
+        <div class="empty" id="empty">
+          <div class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 8a6 6 0 1112 0c0 7 3 7 3 9H3c0-2 3-2 3-9"/><path d="M10 21h4"/></svg></div>
+          <div>Pick a date on the left to see the times Nick has free.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+(function () {
+  var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var TIMES = ["09:00","09:30","10:00","10:30","11:00","11:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30"];
+  var today = new Date(); today.setHours(0,0,0,0);
+  var view = new Date(today.getFullYear(), today.getMonth(), 1);
+  var selected = null, selectedTime = null;
+
+  var daysEl = document.getElementById("days");
+  var monthEl = document.getElementById("monthLabel");
+  var prev = document.getElementById("prev");
+  var next = document.getElementById("next");
+  var panel = document.getElementById("panel");
+  var timesEl = document.getElementById("times");
+  var emptyEl = document.getElementById("empty");
+  var dateSub = document.getElementById("dateSub");
+
+  var min = new Date(today); min.setDate(min.getDate() + 1);
+
+  function same(a,b){return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();}
+  function fmt(d){return d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});}
+  function short(d){return d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});}
+
+  function renderMonth(){
+    monthEl.textContent = MONTHS[view.getMonth()] + " " + view.getFullYear();
+    prev.disabled = view.getFullYear() === min.getFullYear() && view.getMonth() === min.getMonth();
+    daysEl.innerHTML = "";
+    var first = new Date(view.getFullYear(), view.getMonth(), 1);
+    var offset = (first.getDay() + 6) % 7;
+    for (var i=0;i<offset;i++){ var pad=document.createElement("span"); daysEl.appendChild(pad); }
+    var last = new Date(view.getFullYear(), view.getMonth()+1, 0).getDate();
+    for (var d=1; d<=last; d++){
+      (function(day){
+        var date = new Date(view.getFullYear(), view.getMonth(), day);
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "day"; b.textContent = day;
+        b.setAttribute("role","gridcell");
+        b.disabled = date < min;
+        if (same(date,today)) b.classList.add("today");
+        if (selected && same(date,selected)) b.classList.add("sel");
+        b.addEventListener("click", function(){ selectDate(date); });
+        daysEl.appendChild(b);
+      })(d);
+    }
+  }
+
+  function selectDate(date){
+    selected = date; selectedTime = null;
+    renderMonth();
+    showTimes();
+  }
+
+  function showTimes(){
+    panel.innerHTML = "";
+    var h = document.createElement("h2"); h.textContent = "Select a time";
+    var p = document.createElement("p"); p.className = "sub"; p.id = "dateSub"; p.textContent = fmt(selected);
+    var wrap = document.createElement("div"); wrap.className = "times";
+    TIMES.forEach(function(t){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "time"; b.textContent = t;
+      b.addEventListener("click", function(){ showForm(t); });
+      wrap.appendChild(b);
+    });
+    panel.appendChild(h); panel.appendChild(p); panel.appendChild(wrap);
+    var note = document.createElement("p"); note.className = "note";
+    note.style.marginTop = "16px";
+    note.textContent = "Local demo scheduler. Your request is saved on this computer only and is not sent to Cal.com.";
+    panel.appendChild(note);
+  }
+
+  function showForm(time){
+    selectedTime = time;
+    panel.innerHTML = "";
+    var h = document.createElement("h2"); h.textContent = "Confirm your call";
+    var p = document.createElement("p"); p.className = "sub"; p.textContent = "30 minutes · Free · Video call";
+    var pill = document.createElement("div"); pill.className = "slot-pill";
+    var label = document.createElement("span"); label.textContent = short(selected) + " at " + time + " (London)";
+    var change = document.createElement("button"); change.type = "button"; change.textContent = "Change";
+    change.addEventListener("click", showTimes);
+    pill.appendChild(label); pill.appendChild(change);
+
+    var form = document.createElement("form"); form.className = "book";
+    function field(name, labelText, type, required){
+      var l = document.createElement("label"); l.className = "field";
+      l.textContent = labelText;
+      var input = document.createElement(type === "textarea" ? "textarea" : "input");
+      input.name = name; input.required = !!required;
+      if (type !== "textarea") input.type = type;
+      if (name === "name") input.autocomplete = "name";
+      if (name === "email") input.autocomplete = "email";
+      l.appendChild(input);
+      return { wrap: l, input: input };
+    }
+    var name = field("name","Your name","text",true);
+    var email = field("email","Email","email",true);
+    var notes = field("notes","What would you like to talk about? (optional)","textarea",false);
+    var err = document.createElement("p"); err.className = "error"; err.hidden = true;
+    var submit = document.createElement("button"); submit.type = "submit"; submit.className = "confirm"; submit.textContent = "Confirm booking";
+    form.appendChild(name.wrap); form.appendChild(email.wrap); form.appendChild(notes.wrap); form.appendChild(err); form.appendChild(submit);
+    var note = document.createElement("p"); note.className = "note"; note.textContent = "Saved locally in this project (local-data/bookings.jsonl). Nothing leaves your computer.";
+    form.appendChild(note);
+
+    form.addEventListener("submit", function(e){
+      e.preventDefault();
+      err.hidden = true;
+      var pad = function(n){ return (n < 10 ? "0" : "") + n; };
+      var data = { date: selected.getFullYear() + "-" + pad(selected.getMonth() + 1) + "-" + pad(selected.getDate()), time: time, name: name.input.value.trim(), email: email.input.value.trim(), notes: notes.input.value.trim() };
+      if (!data.name || !data.email) { err.textContent = "Please add your name and email."; err.hidden = false; return; }
+      submit.disabled = true; submit.textContent = "Saving…";
+      if (location.protocol === "file:") {
+        try {
+          var key = "dbe-offline-bookings";
+          var list = JSON.parse(localStorage.getItem(key) || "[]");
+          data.at = new Date().toISOString();
+          list.push(data);
+          localStorage.setItem(key, JSON.stringify(list));
+          showDone(data);
+        } catch (ex) {
+          submit.disabled = false; submit.textContent = "Confirm booking";
+          err.textContent = "Could not save this booking in your browser.";
+          err.hidden = false;
+        }
+        return;
+      }
+      fetch("/api/book", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) })
+        .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if(!r.ok) throw new Error(j.error || "Could not save booking"); return j; }); })
+        .then(function(){ showDone(data); })
+        .catch(function(ex){ submit.disabled = false; submit.textContent = "Confirm booking"; err.textContent = ex.message + " Is the local server running?"; err.hidden = false; });
+    });
+
+    panel.appendChild(h); panel.appendChild(p); panel.appendChild(pill); panel.appendChild(form);
+  }
+
+  function showDone(data){
+    panel.innerHTML = "";
+    var done = document.createElement("div"); done.className = "done";
+    done.innerHTML = '<div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg></div>' +
+      '<h2>You\u2019re booked in</h2><p>Thanks, ' + escapeHtml(data.name.split(" ")[0]) + '. Nick will reply by email to confirm.</p>' +
+      '<div class="summary"><div><span>When</span><strong>' + escapeHtml(short(selected) + " · " + data.time) + '</strong></div>' +
+      '<div><span>Duration</span><strong>30 min</strong></div><div><span>Where</span><strong>Video call</strong></div></div>';
+    var again = document.createElement("button"); again.type = "button"; again.className = "again"; again.textContent = "Book another time";
+    again.addEventListener("click", function(){ selected = null; selectedTime = null; renderMonth(); showTimes(); });
+    done.appendChild(again);
+    panel.appendChild(done);
+  }
+
+  function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; }); }
+
+  prev.addEventListener("click", function(){ view.setMonth(view.getMonth()-1); renderMonth(); });
+  next.addEventListener("click", function(){ view.setMonth(view.getMonth()+1); renderMonth(); });
+  renderMonth();
+})();
+</script>
+
+<script data-local-offline>
+/* file:// fallback: the static server is not reachable when a page is opened
+   directly, so save form submissions in this browser instead. */
+(function () {
+  if (location.protocol !== "file:") return;
+  var KEY = "dbe-offline-submissions";
+  function save(form) {
+    var data = {
+      at: new Date().toISOString(),
+      form: form.getAttribute("name") || "form",
+      page: location.pathname,
+      fields: {}
+    };
+    try {
+      new FormData(form).forEach(function (value, key) {
+        if (typeof value === "string") data.fields[key] = value;
+      });
+    } catch (e) {}
+    try {
+      var list = JSON.parse(localStorage.getItem(KEY) || "[]");
+      list.push(data);
+      localStorage.setItem(KEY, JSON.stringify(list));
+    } catch (e) {}
+    return data.form;
+  }
+  document.querySelectorAll("form[name]").forEach(function (form) {
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var name = save(form);
+      var root = document.documentElement.getAttribute("data-local-root") || "./";
+      var target = name === "newsletter" ? "subscribed/index.html" : "contact-thank-you/index.html";
+      location.href = root + target;
+    });
+  });
+})();
+</script>
+</body>
+</html>
